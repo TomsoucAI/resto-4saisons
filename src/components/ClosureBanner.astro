@@ -22,14 +22,14 @@ const message = relevant ? closureLabels(f).message : '';
       <p class="mx-auto max-w-5xl px-4 py-3 text-sm sm:text-base">
         <strong>{f.titre}</strong>
         <span class="block sm:ml-2 sm:inline">{message}</span>
-        {f.note && <span class="mt-2 block">{f.note}</span>}
+        {f.note && <span class="mt-2 block text-base sm:text-lg">{f.note}</span>}
       </p>
     </div>
   ) : (
     <div data-closure hidden={!active} class="mt-6 rounded-lg border-l-4 border-brick-dark bg-white px-4 py-3">
       <p class="font-semibold text-brick-dark">{f.titre}</p>
       <p class="text-sm text-charcoal/80">{message}</p>
-      {f.note && <p class="mt-2 text-sm text-charcoal/80">{f.note}</p>}
+      {f.note && <p class="mt-2 text-base text-charcoal/80">{f.note}</p>}
     </div>
   )
 )}
