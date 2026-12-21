@@ -105,14 +105,14 @@ export function validateClosure(fermeture) {
 }
 
 // Notice texts written from `retour`, so the reopening date lives in one place.
+// The optional free-text `note` is shown by the banner on its own line.
 export function closureLabels(fermeture) {
   const [date, heure] = fermeture.retour.split('T');
   const [annee, mois, jour] = date.split('-').map(Number);
   const jourSemaine = JOURS[new Date(Date.UTC(annee, mois - 1, jour)).getUTCDay()];
   const quand = `${jour === 1 ? '1er' : jour} ${MOIS[mois - 1]} à ${formatHeure(heure)}`;
-  const note = fermeture.note ? ` ${fermeture.note}` : '';
   return {
-    message: `De retour le ${jourSemaine} ${quand}.${note}`,
+    message: `De retour le ${jourSemaine} ${quand}.`,
     statut: `Fermé · de retour le ${quand}`,
   };
 }

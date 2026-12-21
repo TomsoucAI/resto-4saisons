@@ -94,9 +94,9 @@ describe('holiday closure', () => {
     expect(r.message).toBe('De retour le dimanche 1er août à 16 h 30.');
   });
 
-  it('appends the optional note to the message', () => {
-    expect(closureLabels({ ...fermeture, note: 'Joyeuses Fêtes!' }).message).toBe(
-      'De retour le mercredi 6 janvier à 6 h. Joyeuses Fêtes!',
+  it('keeps the optional note out of the message', () => {
+    expect(closureLabels({ ...fermeture, note: 'Joyeuses Fêtes 🎄' }).message).toBe(
+      'De retour le mercredi 6 janvier à 6 h.',
     );
   });
 });
