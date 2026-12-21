@@ -1,0 +1,51 @@
+---
+// Temporary closure notice (holidays, vacation). Driven by `fermeture` in
+// src/data/infos.json. Visibility is decided at build time for no-JS visitors,
+// then kept current in the browser, so the notice disappears by itself at
+// reopening time. The daily rebuild in deploy.yml then removes it from the HTML.
+import infos from '../data/infos.json';
+import { closureLabels, isClosureActive, torontoStamp } from '../lib/hours.js';
+
+interface Props {
+  variant?: 'bar' | 'note';
+}
+const { variant = 'bar' } = Astro.props;
+const f = infos.fermeture;
+// Nothing to render once the closure is over at build time.
+const relevant = Boolean(f) && torontoStamp() < f.retour;
+const active = isClosureActive(f);
+const message = relevant ? closureLabels(f).message : '';
+---
+{relevant && (
+  variant === 'bar' ? (
+    <div data-closure role="status" hidden={!active} class="bg-brick-dark text-center text-white">
+      <p class="mx-auto max-w-5xl px-4 py-3 text-sm sm:text-base">
+        <strong>{f.titre}</strong>
+        <span class="block sm:ml-2 sm:inline">{message}</span>
+        {f.note && <span class="mt-2 block text-base sm:text-lg">{f.note}</span>}
+      </p>
+    </div>
+  ) : (
+    <div data-closure hidden={!active} class="mt-6 rounded-lg border-l-4 border-brick-dark bg-white px-4 py-3">
+      <p class="font-semibold text-brick-dark">{f.titre}</p>
+      <p class="text-sm text-charcoal/80">{message}</p>
+      {f.note && <p class="mt-2 text-base text-charcoal/80">{f.note}</p>}
+    </div>
+  )
+)}
+
+<script>
+  import infos from '../data/infos.json';
+  import { isClosureActive } from '../lib/hours.js';
+  const update = () => {
+    const active = isClosureActive(infos.fermeture);
+    document.querySelectorAll('[data-closure]').forEach((el) => {
+      el.hidden = !active;
+    });
+  };
+  update();
+  // Keep a tab that stays open (or comes back from the phone's cache) current.
+  setInterval(update, 60_000);
+  window.addEventListener('pageshow', update);
+  document.addEventListener('visibilitychange', update);
+</script>

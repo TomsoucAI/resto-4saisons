@@ -1,7 +1,7 @@
 ---
 import infos from '../data/infos.json';
 import { getStatus } from '../lib/hours.js';
-const initial = getStatus(infos.heures); // build-time fallback for no-JS
+const initial = getStatus(infos.heures, new Date(), infos.fermeture); // build-time fallback for no-JS
 ---
 <span
   id="openStatus"
@@ -17,11 +17,18 @@ const initial = getStatus(infos.heures); // build-time fallback for no-JS
   import { getStatus } from '../lib/hours.js';
   const el = document.getElementById('openStatus');
   if (el) {
-    const { open, label } = getStatus(infos.heures);
-    el.querySelector('[data-label]').textContent = label;
-    const dot = el.querySelector('[data-dot]');
-    el.className = 'inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ' +
-      (open ? 'bg-green-600/20 text-green-300' : 'bg-white/10 text-white/80');
-    dot.className = 'h-2 w-2 rounded-full ' + (open ? 'bg-green-400' : 'bg-white/50');
+    const update = () => {
+      const { open, label } = getStatus(infos.heures, new Date(), infos.fermeture);
+      el.querySelector('[data-label]').textContent = label;
+      const dot = el.querySelector('[data-dot]');
+      el.className = 'inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ' +
+        (open ? 'bg-green-600/20 text-green-300' : 'bg-white/10 text-white/80');
+      dot.className = 'h-2 w-2 rounded-full ' + (open ? 'bg-green-400' : 'bg-white/50');
+    };
+    update();
+    // Keep a tab that stays open (or comes back from the phone's cache) current.
+    setInterval(update, 60_000);
+    window.addEventListener('pageshow', update);
+    document.addEventListener('visibilitychange', update);
   }
 </script>
