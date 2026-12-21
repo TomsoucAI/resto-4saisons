@@ -5,7 +5,7 @@ import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 import '../styles/global.css';
 import infos from '../data/infos.json';
-import { torontoStamp } from '../lib/hours.js';
+import { torontoStamp, validateClosure } from '../lib/hours.js';
 
 const { title = 'Restaurant 4 Saisons — Pizzas et cuisine à Pont-Rouge', description = infos.apropos.slice(0, 155), noindex = false } = Astro.props;
 
@@ -27,6 +27,7 @@ const openingHours = infos.heures
 // Temporary closure (holidays): tell search engines the restaurant is closed
 // on those dates. Dropped from the markup once the closure is over at build time.
 const f = infos.fermeture;
+validateClosure(f); // a malformed closure fails the build, so it never reaches the site
 const dernierJourFerme = f
   ? new Date(Date.parse(`${f.retour.slice(0, 10)}T00:00:00Z`) - 86400000).toISOString().slice(0, 10)
   : null;
@@ -63,6 +64,8 @@ const schema = {
   openingHoursSpecification: openingHours,
   ...(fermetureSpeciale.length ? { specialOpeningHoursSpecification: fermetureSpeciale } : {}),
 };
+// Escape "<" so no text in infos.json can close the script tag and inject markup.
+const schemaJson = JSON.stringify(schema).replace(/</g, '\\u003c');
 ---
 <!doctype html>
 <html lang="fr">
@@ -85,7 +88,7 @@ const schema = {
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#1c1b1a" />
-    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <script type="application/ld+json" set:html={schemaJson} />
   </head>
   <body class="bg-cream antialiased">
     <slot />

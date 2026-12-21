@@ -2,13 +2,16 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [build/4saisons-site, master]
+    branches: [master]
+  # Daily rebuild at 11:20 UTC (6:20 in winter, 7:20 in summer, Toronto time):
+  # the published HTML then follows the calendar, so a temporary closure notice
+  # leaves the page on reopening day even for visitors without JavaScript.
+  schedule:
+    - cron: '20 11 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# No permission by default: each job asks only for what it needs.
+permissions: {}
 
 # Allow one concurrent deployment, don't cancel in-progress runs
 concurrency:
@@ -18,24 +21,33 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    # Actions are pinned to a full commit SHA, so a moved tag cannot change
+    # what builds the site. Update the SHA and the version comment together.
     # Production build: https://resto4saisons.com at the root path (custom
     # domain set in repo Settings > Pages). Set DEPLOY_TARGET=github-pages here
     # only to fall back to the tomsoucai.github.io/resto-4saisons preview.
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Build with Astro
-        uses: withastro/action@v3
+        uses: withastro/action@56781b97402ce0487b7e61ce2cb960c0e2cc5289 # v3
         with:
           node-version: 22
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

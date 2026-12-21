@@ -76,9 +76,50 @@ export function isClosureActive(fermeture, date = new Date()) {
   return now >= fermeture.debut && now < fermeture.retour;
 }
 
+const MOIS = [
+  'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
+  'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
+];
+
+function isStamp(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return false;
+  // Round-trip through Date to reject dates and times that do not exist (Feb 30, 25:00).
+  const parsed = new Date(`${value}:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 16) === value;
+}
+
+// Throws on a malformed closure. Called at build time and in the tests, so a
+// typo in infos.json stops the deploy instead of publishing a wrong status.
+export function validateClosure(fermeture) {
+  if (fermeture == null) return;
+  for (const key of ['debut', 'retour']) {
+    if (!isStamp(fermeture[key])) {
+      throw new Error(
+        `infos.json: fermeture.${key} must be a real date written "YYYY-MM-DDTHH:mm", got ${JSON.stringify(fermeture[key])}`,
+      );
+    }
+  }
+  if (fermeture.debut >= fermeture.retour) {
+    throw new Error('infos.json: fermeture.debut must be before fermeture.retour');
+  }
+}
+
+// Notice texts written from `retour`, so the reopening date lives in one place.
+export function closureLabels(fermeture) {
+  const [date, heure] = fermeture.retour.split('T');
+  const [annee, mois, jour] = date.split('-').map(Number);
+  const jourSemaine = JOURS[new Date(Date.UTC(annee, mois - 1, jour)).getUTCDay()];
+  const quand = `${jour === 1 ? '1er' : jour} ${MOIS[mois - 1]} à ${formatHeure(heure)}`;
+  const note = fermeture.note ? ` ${fermeture.note}` : '';
+  return {
+    message: `De retour le ${jourSemaine} ${quand}.${note}`,
+    statut: `Fermé · de retour le ${quand}`,
+  };
+}
+
 export function getStatus(schedule, date = new Date(), fermeture) {
   if (isClosureActive(fermeture, date)) {
-    return { open: false, label: fermeture.statut || 'Fermé temporairement' };
+    return { open: false, label: closureLabels(fermeture).statut };
   }
   const { weekday, minutes } = nowInToronto(date);
   return computeStatus(weekday, minutes, schedule);
