@@ -1,6 +1,7 @@
 ---
 import infos from '../data/infos.json';
 import PhoneIcon from './PhoneIcon.astro';
+import ClosureBanner from './ClosureBanner.astro';
 const adr = infos.adresse;
 const adresseTexte = `${adr.rue}, ${adr.ville}, ${adr.province} ${adr.codePostal}`;
 const mapQuery = encodeURIComponent(`${infos.nom}, ${adresseTexte}`);
@@ -11,6 +12,8 @@ const livraisonActive = infos.livraison.filter((l) => l.midi || l.soir);
     <div>
       <p class="text-xs font-semibold tracking-[0.2em] text-brick-dark">HEURES &amp; CONTACT</p>
       <h2 class="mt-2 font-display text-3xl font-bold">Venez nous voir</h2>
+
+      <ClosureBanner variant="note" />
 
       <h3 class="mt-6 font-display text-xl font-bold">Heures d'ouverture</h3>
       <table class="mt-2 w-full text-sm sm:text-base">

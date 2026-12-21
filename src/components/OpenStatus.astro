@@ -1,7 +1,7 @@
 ---
 import infos from '../data/infos.json';
 import { getStatus } from '../lib/hours.js';
-const initial = getStatus(infos.heures); // build-time fallback for no-JS
+const initial = getStatus(infos.heures, new Date(), infos.fermeture); // build-time fallback for no-JS
 ---
 <span
   id="openStatus"
@@ -17,7 +17,7 @@ const initial = getStatus(infos.heures); // build-time fallback for no-JS
   import { getStatus } from '../lib/hours.js';
   const el = document.getElementById('openStatus');
   if (el) {
-    const { open, label } = getStatus(infos.heures);
+    const { open, label } = getStatus(infos.heures, new Date(), infos.fermeture);
     el.querySelector('[data-label]').textContent = label;
     const dot = el.querySelector('[data-dot]');
     el.className = 'inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ' +

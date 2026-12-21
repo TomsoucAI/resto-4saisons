@@ -17,6 +17,13 @@
     { "texte": "Une pizza de pizzeria", "auteur": "Dave M." },
     { "texte": "Toujours Bon!", "auteur": "Jean-Denis C." }
   ],
+  "fermeture": {
+    "debut": "2026-12-21T00:00",
+    "retour": "2027-01-06T06:00",
+    "titre": "Fermé pour les vacances des Fêtes",
+    "message": "De retour le mercredi 6 janvier à 6 h. Joyeuses Fêtes!",
+    "statut": "Fermé · de retour le 6 janvier à 6 h"
+  },
   "heures": [
     { "jour": "Dimanche", "ouvert": "06:00", "ferme": "19:00" },
     { "jour": "Lundi", "ouvert": null, "ferme": null },

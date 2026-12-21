@@ -5,6 +5,7 @@ import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 import '../styles/global.css';
 import infos from '../data/infos.json';
+import { torontoStamp } from '../lib/hours.js';
 
 const { title = 'Restaurant 4 Saisons — Pizzas et cuisine à Pont-Rouge', description = infos.apropos.slice(0, 155), noindex = false } = Astro.props;
 
@@ -22,6 +23,25 @@ const openingHours = infos.heures
     opens: h.ouvert,
     closes: h.ferme,
   }));
+
+// Temporary closure (holidays): tell search engines the restaurant is closed
+// on those dates. Dropped from the markup once the closure is over at build time.
+const f = infos.fermeture;
+const dernierJourFerme = f
+  ? new Date(Date.parse(`${f.retour.slice(0, 10)}T00:00:00Z`) - 86400000).toISOString().slice(0, 10)
+  : null;
+const fermetureSpeciale =
+  f && torontoStamp() < f.retour
+    ? [
+        {
+          '@type': 'OpeningHoursSpecification',
+          opens: '00:00',
+          closes: '00:00',
+          validFrom: f.debut.slice(0, 10),
+          validThrough: dernierJourFerme,
+        },
+      ]
+    : [];
 
 const schema = {
   '@context': 'https://schema.org',
@@ -41,6 +61,7 @@ const schema = {
   },
   geo: { '@type': 'GeoCoordinates', latitude: infos.geo.lat, longitude: infos.geo.lng },
   openingHoursSpecification: openingHours,
+  ...(fermetureSpeciale.length ? { specialOpeningHoursSpecification: fermetureSpeciale } : {}),
 };
 ---
 <!doctype html>

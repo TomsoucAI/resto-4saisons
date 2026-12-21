@@ -50,7 +50,36 @@ export function nowInToronto(date = new Date()) {
   return { weekday, minutes };
 }
 
-export function getStatus(schedule, date = new Date()) {
+// Wall-clock time in Toronto as "YYYY-MM-DDTHH:mm". Strings in this format
+// compare correctly as text, so no timezone or DST math is needed.
+export function torontoStamp(date = new Date()) {
+  const fmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Toronto',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+  const p = Object.fromEntries(fmt.formatToParts(date).map((x) => [x.type, x.value]));
+  const hour = String(parseInt(p.hour, 10) % 24).padStart(2, '0');
+  return `${p.year}-${p.month}-${p.day}T${hour}:${p.minute}`;
+}
+
+// fermeture: { debut, retour } as Toronto wall-clock stamps, or undefined.
+// Active from `debut` (inclusive) until `retour` (exclusive), so it turns
+// itself off at reopening time with no new deploy.
+export function isClosureActive(fermeture, date = new Date()) {
+  if (!fermeture || !fermeture.debut || !fermeture.retour) return false;
+  const now = torontoStamp(date);
+  return now >= fermeture.debut && now < fermeture.retour;
+}
+
+export function getStatus(schedule, date = new Date(), fermeture) {
+  if (isClosureActive(fermeture, date)) {
+    return { open: false, label: fermeture.statut || 'Fermé temporairement' };
+  }
   const { weekday, minutes } = nowInToronto(date);
   return computeStatus(weekday, minutes, schedule);
 }
